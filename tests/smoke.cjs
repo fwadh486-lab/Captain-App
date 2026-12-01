@@ -10,3 +10,5 @@ check("(()=>{let t={teams:[{id:'a',name:'A'},{id:'b',name:'B'}],matches:[{a:'a',
 check("(()=>{db.fantasy=[{players:[{name:'X',points:10},{name:'Y',points:3}]},{players:[{name:'X',points:2},{name:'Y',points:7}]}];return fantasyTotals()[0].points===12&&fantasyTotals()[0].first===1&&fantasyTotals()[0].last===1})()");
 check("validateImport({version:1,tournaments:[],fantasy:[]})");
 console.log('Captain smoke tests passed');
+check("validPhoto('data:image/jpeg;base64,YQ==')&&!validPhoto('javascript:alert(1)')&&!validPhoto('data:image/svg+xml;base64,YQ==')");
+check("getPhoto({photos:[{player:'A',data:'data:image/jpeg;base64,YQ=='}]},'A')==='data:image/jpeg;base64,YQ=='");
