@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');assert.equal(html,fs.readFileSync('app/src/main/assets/index.html','utf8'));
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);
+const stub={innerHTML:'',classList:{add(){},remove(){}},textContent:''};const ctx=vm.createContext({document:{querySelector:()=>stub,addEventListener(){}},localStorage:{getItem(){return null},setItem(){}},setInterval(){},setTimeout(){},clearTimeout(){},location:{protocol:'file:'},navigator:{}});
+vm.runInContext(script,ctx);
+const check=(expr)=>assert.equal(vm.runInContext(expr,ctx),true,expr);
+check("roundRobin(['a','b','c','d']).length===6");
+check("roundRobin(['a','b','c']).length===3");
+check("(()=>{let t={teams:[{id:'a',name:'A'},{id:'b',name:'B'}],matches:[{a:'a',b:'b',sa:3,sb:1,stage:'league',events:[{team:'a',player:'X',goals:3,assists:1,yellow:1}],awards:{mvp:{team:'a',player:'X'}}}]};return ranking(t)[0].pts===3&&playerStats(t)[0].mvp===1&&playerStats(t)[0].goals===3&&playerStats(t)[0].yellow===1})()");
+check("(()=>{db.fantasy=[{players:[{name:'X',points:10},{name:'Y',points:3}]},{players:[{name:'X',points:2},{name:'Y',points:7}]}];return fantasyTotals()[0].points===12&&fantasyTotals()[0].first===1&&fantasyTotals()[0].last===1})()");
+check("validateImport({version:1,tournaments:[],fantasy:[]})");
+console.log('Captain smoke tests passed');
