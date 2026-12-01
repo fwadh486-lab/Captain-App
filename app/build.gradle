@@ -1,6 +1,43 @@
 plugins { id 'com.android.application' }
+def cfg = { name, fallback -> System.getenv(name) ?: fallback }
+def appId = cfg('CAPTAIN_ADMOB_APP_ID', 'ca-app-pub-3940256099942544~3347511713')
+def banner = cfg('CAPTAIN_ADMOB_BANNER_ID', '')
+def billingKey = cfg('CAPTAIN_PLAY_PUBLIC_KEY', '')
+def store = System.getenv('CAPTAIN_KEYSTORE_PATH')
+def canSign = store && System.getenv('CAPTAIN_KEYSTORE_PASSWORD') && System.getenv('CAPTAIN_KEY_ALIAS') && System.getenv('CAPTAIN_KEY_PASSWORD')
 android {
     namespace 'com.captain.football'
-    compileSdk 35
-    defaultConfig { applicationId 'com.captain.football'; minSdk 29; targetSdk 35; versionCode 3; versionName '1.2.0' }
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.captain.football'
+        minSdk 29
+        targetSdk 36
+        versionCode 4
+        versionName '1.3.0'
+        manifestPlaceholders = [admobAppId: appId]
+        buildConfigField 'String', 'BANNER_ID', '"' + banner + '"'
+        buildConfigField 'String', 'PLAY_PUBLIC_KEY', '"' + billingKey + '"'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        if (canSign) {
+            release {
+                storeFile file(store)
+                storePassword System.getenv('CAPTAIN_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('CAPTAIN_KEY_ALIAS')
+                keyPassword System.getenv('CAPTAIN_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (canSign) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+}
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+    implementation 'com.android.billingclient:billing:8.2.1'
 }
